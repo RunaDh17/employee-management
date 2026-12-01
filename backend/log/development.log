@@ -20082,3 +20082,119 @@ Processing by Api::V1::EmployeesController#index as */*
 Completed 200 OK in 534ms (Views: 515.5ms | ActiveRecord: 18.0ms (1 query, 0 cached) | GC: 20.2ms)
 
 
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 13:34:18 +0000
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 13:34:18 +0000
+Processing by Api::V1::EmployeesController#index as */*
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (147.4ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  [1m[36mEmployee Load (283.3ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 3640ms (Views: 3275.4ms | ActiveRecord: 228.7ms (1 query, 0 cached) | GC: 1771.6ms)
+
+
+Completed 200 OK in 3741ms (Views: 3314.1ms | ActiveRecord: 357.4ms (1 query, 0 cached) | GC: 1772.0ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 13:34:23 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (31.1ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 973ms (Views: 941.6ms | ActiveRecord: 31.0ms (1 query, 0 cached) | GC: 200.5ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 13:34:23 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (10.4ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 505ms (Views: 494.1ms | ActiveRecord: 10.3ms (1 query, 0 cached) | GC: 10.2ms)
+
+
+Started GET "/api/v1/salary-insights?country_code=GB&currency_code=GBP" for 127.0.0.1 at 2026-12-01 13:34:24 +0000
+Processing by Api::V1::SalaryInsightsController#show as */*
+  Parameters: {"country_code"=>"GB", "currency_code"=>"GBP"}
+  [1m[36mEmployee Count (31.8ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:22:in `show'
+  [1m[36mEmployee Minimum (7.3ms)[0m  [1m[34mSELECT MIN("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:23:in `show'
+  [1m[36mEmployee Maximum (3.1ms)[0m  [1m[34mSELECT MAX("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:24:in `show'
+  [1m[36mEmployee Average (4.9ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:25:in `show'
+Completed 200 OK in 82ms (Views: 4.5ms | ActiveRecord: 46.8ms (4 queries, 0 cached) | GC: 3.2ms)
+
+
+Started GET "/api/v1/salary-insights?country_code=GB&currency_code=GBP" for 127.0.0.1 at 2026-12-01 13:34:24 +0000
+Processing by Api::V1::SalaryInsightsController#show as */*
+  Parameters: {"country_code"=>"GB", "currency_code"=>"GBP"}
+  [1m[36mEmployee Count (0.5ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:22:in `show'
+  [1m[36mEmployee Minimum (1.3ms)[0m  [1m[34mSELECT MIN("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:23:in `show'
+  [1m[36mEmployee Maximum (2.2ms)[0m  [1m[34mSELECT MAX("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:24:in `show'
+  [1m[36mEmployee Average (1.1ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:25:in `show'
+Completed 200 OK in 12ms (Views: 0.3ms | ActiveRecord: 4.9ms (4 queries, 0 cached) | GC: 0.4ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 13:34:56 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (21.5ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 532ms (Views: 508.6ms | ActiveRecord: 21.5ms (1 query, 0 cached) | GC: 73.5ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 13:34:56 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (9.5ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 372ms (Views: 362.3ms | ActiveRecord: 9.4ms (1 query, 0 cached) | GC: 21.4ms)
+
+
+Started GET "/api/v1/salary-insights?country_code=GB&currency_code=GBP" for 127.0.0.1 at 2026-12-01 13:34:57 +0000
+Processing by Api::V1::SalaryInsightsController#show as */*
+  Parameters: {"country_code"=>"GB", "currency_code"=>"GBP"}
+  [1m[36mEmployee Count (1.9ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:22:in `show'
+  [1m[36mEmployee Minimum (0.9ms)[0m  [1m[34mSELECT MIN("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:23:in `show'
+  [1m[36mEmployee Maximum (0.9ms)[0m  [1m[34mSELECT MAX("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:24:in `show'
+  [1m[36mEmployee Average (1.5ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'GB' AND "employees"."currency_code" = 'GBP' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:25:in `show'
+Completed 200 OK in 17ms (Views: 0.2ms | ActiveRecord: 4.9ms (4 queries, 0 cached) | GC: 0.3ms)
+
+
+Started GET "/api/v1/salary-insights?country_code=IN&currency_code=INR" for 127.0.0.1 at 2026-12-01 13:35:01 +0000
+Processing by Api::V1::SalaryInsightsController#show as */*
+  Parameters: {"country_code"=>"IN", "currency_code"=>"INR"}
+  [1m[36mEmployee Count (4.8ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:22:in `show'
+  [1m[36mEmployee Minimum (1.9ms)[0m  [1m[34mSELECT MIN("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:23:in `show'
+  [1m[36mEmployee Maximum (1.1ms)[0m  [1m[34mSELECT MAX("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:24:in `show'
+  [1m[36mEmployee Average (0.7ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:25:in `show'
+Completed 200 OK in 16ms (Views: 0.1ms | ActiveRecord: 8.3ms (4 queries, 0 cached) | GC: 0.0ms)
+
+
+Started GET "/api/v1/salary-insights?country_code=IN&currency_code=INR&job_title=Data+Analyst" for 127.0.0.1 at 2026-12-01 13:35:05 +0000
+Processing by Api::V1::SalaryInsightsController#show as */*
+  Parameters: {"country_code"=>"IN", "currency_code"=>"INR", "job_title"=>"Data Analyst"}
+  [1m[36mEmployee Count (1.3ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:22:in `show'
+  [1m[36mEmployee Minimum (5.5ms)[0m  [1m[34mSELECT MIN("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:23:in `show'
+  [1m[36mEmployee Maximum (2.1ms)[0m  [1m[34mSELECT MAX("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:24:in `show'
+  [1m[36mEmployee Average (2.0ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:25:in `show'
+  [1m[36mEmployee Count (1.0ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' AND "employees"."job_title" = 'Data Analyst' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:26:in `show'
+  [1m[36mEmployee Average (1.3ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = 'IN' AND "employees"."currency_code" = 'INR' AND "employees"."job_title" = 'Data Analyst' /*action='show',application='Backend',controller='salary_insights'*/[0m
+  ↳ app/controllers/api/v1/salary_insights_controller.rb:27:in `show'
+Completed 200 OK in 63ms (Views: 0.2ms | ActiveRecord: 10.6ms (6 queries, 0 cached) | GC: 0.0ms)
+
+

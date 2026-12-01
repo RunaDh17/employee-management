@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
 const EMPLOYEES_API = '/api/v1/employees'
+const SALARY_INSIGHTS_API = '/api/v1/salary-insights'
 const EMPLOYEE_PAGE_SIZE = 10
 
 const EMPTY_EMPLOYEE = {
@@ -19,8 +20,8 @@ const COUNTRY_NAMES = {
   US: 'United States',
 }
 
-async function request(path = '', options = {}) {
-  const response = await fetch(`${EMPLOYEES_API}${path}`, {
+async function request(url, options = {}) {
+  const response = await fetch(url, {
     ...options,
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
@@ -37,6 +38,13 @@ async function request(path = '', options = {}) {
   return data
 }
 
+function formatSalary(salary, currencyCode) {
+  if (salary == null || !currencyCode) return '—'
+  return `${currencyCode} ${Number(salary).toLocaleString(undefined, {
+    maximumFractionDigits: 2,
+  })}`
+}
+
 function App() {
   const [employees, setEmployees] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -45,7 +53,13 @@ function App() {
   const [search, setSearch] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [insightCountry, setInsightCountry] = useState('')
+  const [insightCurrency, setInsightCurrency] = useState('')
   const [insightJobTitle, setInsightJobTitle] = useState('')
+  const [salaryInsightResult, setSalaryInsightResult] = useState({
+    key: '',
+    data: null,
+    error: '',
+  })
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingEmployee, setEditingEmployee] = useState(null)
   const [form, setForm] = useState(EMPTY_EMPLOYEE)
@@ -57,7 +71,7 @@ function App() {
 
     async function loadEmployees() {
       try {
-        const data = await request()
+        const data = await request(EMPLOYEES_API)
         if (isCurrent) setEmployees(data)
       } catch (error) {
         if (isCurrent) setLoadError(error.message)
@@ -121,83 +135,89 @@ function App() {
     () => employees.filter((employee) => employee.country_code === selectedCountry),
     [employees, selectedCountry],
   )
-  const insightJobTitles = useMemo(
-    () => [...new Set(countryEmployees.map((employee) => employee.job_title))].sort(),
+  const insightCurrencies = useMemo(
+    () => [...new Set(countryEmployees.map((employee) => employee.currency_code))].sort(),
     [countryEmployees],
+  )
+  const selectedCurrency = insightCurrencies.includes(insightCurrency)
+    ? insightCurrency
+    : insightCurrencies[0] || ''
+  const currencyEmployees = useMemo(
+    () =>
+      countryEmployees.filter((employee) => employee.currency_code === selectedCurrency),
+    [countryEmployees, selectedCurrency],
+  )
+  const insightJobTitles = useMemo(
+    () => [...new Set(currencyEmployees.map((employee) => employee.job_title))].sort(),
+    [currencyEmployees],
   )
   const selectedJobTitle = insightJobTitles.includes(insightJobTitle)
     ? insightJobTitle
     : ''
-  const countryCurrencies = [
-    ...new Set(countryEmployees.map((employee) => employee.currency_code)),
-  ]
-  const countrySalaryValues = countryEmployees
-    .map((employee) => Number(employee.salary))
-    .filter(Number.isFinite)
-  const selectedRoleEmployees = countryEmployees.filter(
-    (employee) => employee.job_title === selectedJobTitle,
-  )
-  const roleCurrencies = [
-    ...new Set(selectedRoleEmployees.map((employee) => employee.currency_code)),
-  ]
-  const roleSalaryValues = selectedRoleEmployees
-    .map((employee) => Number(employee.salary))
-    .filter(Number.isFinite)
-  const hasCountrySalaryStats =
-    countryCurrencies.length === 1 && countrySalaryValues.length > 0
-  const hasRoleSalaryStats =
-    selectedJobTitle && roleCurrencies.length === 1 && roleSalaryValues.length > 0
-  const countryCurrency = countryCurrencies.length === 1 ? countryCurrencies[0] : ''
-  const roleCurrency = roleCurrencies.length === 1 ? roleCurrencies[0] : ''
-  const formatSalary = (amount, currency) =>
-    `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+  const insightQueryKey = JSON.stringify([
+    selectedCountry,
+    selectedCurrency,
+    selectedJobTitle,
+  ])
+  const currentSalaryInsights =
+    salaryInsightResult.key === insightQueryKey ? salaryInsightResult.data : null
+  const insightError =
+    salaryInsightResult.key === insightQueryKey ? salaryInsightResult.error : ''
+  const insightLoading =
+    Boolean(selectedCountry && selectedCurrency) &&
+    salaryInsightResult.key !== insightQueryKey
+
+  useEffect(() => {
+    if (!selectedCountry || !selectedCurrency) return undefined
+
+    const controller = new AbortController()
+    const query = new URLSearchParams({
+      country_code: selectedCountry,
+      currency_code: selectedCurrency,
+    })
+    if (selectedJobTitle) query.set('job_title', selectedJobTitle)
+
+    request(`${SALARY_INSIGHTS_API}?${query}`, { signal: controller.signal })
+      .then((data) => {
+        setSalaryInsightResult({ key: insightQueryKey, data, error: '' })
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setSalaryInsightResult({ key: insightQueryKey, data: null, error: error.message })
+        }
+      })
+
+    return () => controller.abort()
+  }, [insightQueryKey, selectedCountry, selectedCurrency, selectedJobTitle])
+
+  const salaryMetricValue = (salary) => {
+    if (insightLoading) return 'Loading...'
+    if (insightError) return 'Unavailable'
+    return formatSalary(salary, selectedCurrency)
+  }
   const insightMetrics = [
     {
       label: 'MINIMUM SALARY',
-      value: hasCountrySalaryStats
-        ? formatSalary(Math.min(...countrySalaryValues), countryCurrency)
-        : countryCurrencies.length > 1
-          ? 'Mixed currencies'
-          : '—',
-      note: `All employees in ${selectedCountry || 'this country'}`,
+      value: salaryMetricValue(currentSalaryInsights?.minimum_salary),
+      note: `All ${selectedCountry || 'country'} employees in ${selectedCurrency}`,
     },
     {
       label: 'MAXIMUM SALARY',
-      value: hasCountrySalaryStats
-        ? formatSalary(Math.max(...countrySalaryValues), countryCurrency)
-        : countryCurrencies.length > 1
-          ? 'Mixed currencies'
-          : '—',
-      note: `All employees in ${selectedCountry || 'this country'}`,
+      value: salaryMetricValue(currentSalaryInsights?.maximum_salary),
+      note: `All ${selectedCountry || 'country'} employees in ${selectedCurrency}`,
     },
     {
       label: 'AVERAGE SALARY',
-      value: hasCountrySalaryStats
-        ? formatSalary(
-            countrySalaryValues.reduce((total, salary) => total + salary, 0) /
-              countrySalaryValues.length,
-            countryCurrency,
-          )
-        : countryCurrencies.length > 1
-          ? 'Mixed currencies'
-          : '—',
-      note: `All employees in ${selectedCountry || 'this country'}`,
+      value: salaryMetricValue(currentSalaryInsights?.average_salary),
+      note: `All ${selectedCountry || 'country'} employees in ${selectedCurrency}`,
     },
     {
       label: 'JOB TITLE AVERAGE',
       value: !selectedJobTitle
         ? 'Select a job title'
-        : hasRoleSalaryStats
-          ? formatSalary(
-              roleSalaryValues.reduce((total, salary) => total + salary, 0) /
-                roleSalaryValues.length,
-              roleCurrency,
-            )
-          : roleCurrencies.length > 1
-            ? 'Mixed currencies'
-            : '—',
+        : salaryMetricValue(currentSalaryInsights?.job_title_average_salary),
       note: selectedJobTitle
-        ? `${selectedJobTitle} in ${selectedCountry}`
+        ? `${selectedJobTitle} in ${selectedCountry} (${selectedCurrency})`
         : 'Choose a title to see its average',
     },
   ]
@@ -242,7 +262,7 @@ function App() {
     const path = isEditing ? `/${editingEmployee.id}` : ''
 
     try {
-      const employee = await request(path, {
+      const employee = await request(`${EMPLOYEES_API}${path}`, {
         method: isEditing ? 'PATCH' : 'POST',
         body: JSON.stringify({ employee: form }),
       })
@@ -271,7 +291,7 @@ function App() {
     setDeletingId(employee.id)
     setActionError('')
     try {
-      await request(`/${employee.id}`, { method: 'DELETE' })
+      await request(`${EMPLOYEES_API}/${employee.id}`, { method: 'DELETE' })
       setEmployees((current) =>
         current.filter((item) => item.id !== employee.id),
       )
@@ -339,6 +359,7 @@ function App() {
                   value={selectedCountry}
                   onChange={(event) => {
                     setInsightCountry(event.target.value)
+                    setInsightCurrency('')
                     setInsightJobTitle('')
                   }}
                   disabled={insightCountries.length === 0}
@@ -350,6 +371,25 @@ function App() {
                       <option key={country} value={country}>
                         {COUNTRY_NAMES[country] || country} ({country})
                       </option>
+                    ))
+                  )}
+                </select>
+              </label>
+              <label className="insight-filter">
+                <span>Currency</span>
+                <select
+                  value={selectedCurrency}
+                  onChange={(event) => {
+                    setInsightCurrency(event.target.value)
+                    setInsightJobTitle('')
+                  }}
+                  disabled={insightCurrencies.length === 0}
+                >
+                  {insightCurrencies.length === 0 ? (
+                    <option value="">No currencies</option>
+                  ) : (
+                    insightCurrencies.map((currency) => (
+                      <option key={currency} value={currency}>{currency}</option>
                     ))
                   )}
                 </select>
@@ -379,16 +419,19 @@ function App() {
               </article>
             ))}
           </div>
-          {countryCurrencies.length > 1 && (
+          {insightLoading && (
             <p className="insight-disclaimer" role="status">
-              Country-wide statistics are unavailable because employees in this country
-              have different currencies.
+              Loading salary insights...
             </p>
           )}
-          {roleCurrencies.length > 1 && selectedJobTitle && (
+          {insightError && (
+            <p className="insight-disclaimer" role="alert">
+              Salary insights could not be loaded: {insightError}
+            </p>
+          )}
+          {currentSalaryInsights?.employee_count === 0 && !insightLoading && !insightError && (
             <p className="insight-disclaimer" role="status">
-              The selected job title uses multiple currencies, so its average cannot be
-              combined.
+              No employees match the selected country and currency.
             </p>
           )}
         </section>

@@ -10586,3 +10586,60 @@ Processing by Api::V1::EmployeesController#create as HTML
 Completed 422 Unprocessable Content in 3ms (Views: 0.3ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
   [1m[36mCACHE Employee Count (0.1ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees"[0m
   [1m[36mTRANSACTION (1.0ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mActiveRecord::InternalMetadata Load (6.0ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "schema_sha1"]]
+  [1m[36mActiveRecord::SchemaMigration Load (1.8ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+------------------------------------------------------------------------------
+SalaryInsightsApiTest: test_returns_country_metrics_without_a_job_title_filter
+------------------------------------------------------------------------------
+  [1m[36mTRANSACTION (1.5ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mEmployee Create (13.7ms)[0m  [1m[32mINSERT INTO "employees" ("full_name", "job_title", "country_code", "currency_code", "salary", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["full_name", "Alex Doe"], ["job_title", "Software Engineer"], ["country_code", "GB"], ["currency_code", "GBP"], ["salary", "75000.0"], ["created_at", "2026-12-01 13:37:32.788862"], ["updated_at", "2026-12-01 13:37:32.788862"]]
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started GET "/api/v1/salary-insights?country_code=GB&currency_code=GBP" for 127.0.0.1 at 2026-12-01 13:37:32 +0000
+Processing by Api::V1::SalaryInsightsController#show as HTML
+  Parameters: {"country_code"=>"GB", "currency_code"=>"GBP"}
+  [1m[36mEmployee Count (6.6ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+  [1m[36mEmployee Minimum (8.4ms)[0m  [1m[34mSELECT MIN("employees"."salary") FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+  [1m[36mEmployee Maximum (4.6ms)[0m  [1m[34mSELECT MAX("employees"."salary") FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+  [1m[36mEmployee Average (5.7ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+Completed 200 OK in 86ms (Views: 1.0ms | ActiveRecord: 24.9ms (4 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mTRANSACTION (3.2ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mTRANSACTION (0.9ms)[0m  [1m[35mBEGIN[0m
+----------------------------------------------------------------
+SalaryInsightsApiTest: test_requires_a_country_and_currency_code
+----------------------------------------------------------------
+Started GET "/api/v1/salary-insights?country_code=GB" for 127.0.0.1 at 2026-12-01 13:37:33 +0000
+Processing by Api::V1::SalaryInsightsController#show as HTML
+  Parameters: {"country_code"=>"GB"}
+Completed 400 Bad Request in 2ms (Views: 0.5ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[35mBEGIN[0m
+-----------------------------------------------------------------------------------------------
+SalaryInsightsApiTest: test_returns_salary_metrics_filtered_by_country,_currency,_and_job_title
+-----------------------------------------------------------------------------------------------
+  [1m[36mTRANSACTION (0.8ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mEmployee Create (4.4ms)[0m  [1m[32mINSERT INTO "employees" ("full_name", "job_title", "country_code", "currency_code", "salary", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["full_name", "Alex Doe"], ["job_title", "Software Engineer"], ["country_code", "GB"], ["currency_code", "GBP"], ["salary", "50000.0"], ["created_at", "2026-12-01 13:37:33.050559"], ["updated_at", "2026-12-01 13:37:33.050559"]]
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mEmployee Create (2.5ms)[0m  [1m[32mINSERT INTO "employees" ("full_name", "job_title", "country_code", "currency_code", "salary", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["full_name", "Alex Doe"], ["job_title", "Software Engineer"], ["country_code", "GB"], ["currency_code", "GBP"], ["salary", "70000.0"], ["created_at", "2026-12-01 13:37:33.060218"], ["updated_at", "2026-12-01 13:37:33.060218"]]
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.8ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mEmployee Create (2.5ms)[0m  [1m[32mINSERT INTO "employees" ("full_name", "job_title", "country_code", "currency_code", "salary", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["full_name", "Alex Doe"], ["job_title", "Designer"], ["country_code", "GB"], ["currency_code", "GBP"], ["salary", "100000.0"], ["created_at", "2026-12-01 13:37:33.067103"], ["updated_at", "2026-12-01 13:37:33.067103"]]
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mEmployee Create (3.2ms)[0m  [1m[32mINSERT INTO "employees" ("full_name", "job_title", "country_code", "currency_code", "salary", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["full_name", "Alex Doe"], ["job_title", "Software Engineer"], ["country_code", "GB"], ["currency_code", "EUR"], ["salary", "900000.0"], ["created_at", "2026-12-01 13:37:33.073465"], ["updated_at", "2026-12-01 13:37:33.073465"]]
+  [1m[36mTRANSACTION (0.8ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mEmployee Create (2.3ms)[0m  [1m[32mINSERT INTO "employees" ("full_name", "job_title", "country_code", "currency_code", "salary", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["full_name", "Alex Doe"], ["job_title", "Software Engineer"], ["country_code", "US"], ["currency_code", "GBP"], ["salary", "800000.0"], ["created_at", "2026-12-01 13:37:33.082181"], ["updated_at", "2026-12-01 13:37:33.082181"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started GET "/api/v1/salary-insights?country_code=GB&currency_code=GBP&job_title=Software+Engineer" for 127.0.0.1 at 2026-12-01 13:37:33 +0000
+Processing by Api::V1::SalaryInsightsController#show as HTML
+  Parameters: {"country_code"=>"GB", "currency_code"=>"GBP", "job_title"=>"Software Engineer"}
+  [1m[36mEmployee Count (1.5ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+  [1m[36mEmployee Minimum (2.1ms)[0m  [1m[34mSELECT MIN("employees"."salary") FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+  [1m[36mEmployee Maximum (1.2ms)[0m  [1m[34mSELECT MAX("employees"."salary") FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+  [1m[36mEmployee Average (1.7ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2[0m  [["country_code", "GB"], ["currency_code", "GBP"]]
+  [1m[36mEmployee Count (1.4ms)[0m  [1m[34mSELECT COUNT(*) FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2 AND "employees"."job_title" = $3[0m  [["country_code", "GB"], ["currency_code", "GBP"], ["job_title", "Software Engineer"]]
+  [1m[36mEmployee Average (0.9ms)[0m  [1m[34mSELECT AVG("employees"."salary") FROM "employees" WHERE "employees"."country_code" = $1 AND "employees"."currency_code" = $2 AND "employees"."job_title" = $3[0m  [["country_code", "GB"], ["currency_code", "GBP"], ["job_title", "Software Engineer"]]
+Completed 200 OK in 21ms (Views: 0.2ms | ActiveRecord: 8.4ms (6 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[31mROLLBACK[0m

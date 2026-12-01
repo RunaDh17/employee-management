@@ -7,6 +7,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
+      get "salary-insights", to: "salary_insights#show"
       resources :employees, only: %i[index create update destroy]
     end
   end
