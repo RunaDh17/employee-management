@@ -22,6 +22,17 @@ class EmployeesApiTest < ActionDispatch::IntegrationTest
     assert_equal "75000.0", response_employee["salary"]
   end
 
+  test "lists employees newest first" do
+    first_employee = Employee.create!(employee_params)
+    second_employee = Employee.create!(employee_params.merge(full_name: "Jamie Lee"))
+
+    get api_v1_employees_url
+
+    assert_response :success
+    assert_equal [second_employee.id, first_employee.id],
+      response.parsed_body.map { |employee| employee["id"] }
+  end
+
   test "rejects an employee with missing data" do
     assert_no_difference("Employee.count") do
       post api_v1_employees_url, params: { employee: employee_params.except(:job_title) }

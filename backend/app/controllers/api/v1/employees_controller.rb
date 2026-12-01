@@ -3,6 +3,10 @@ module Api
     class EmployeesController < ApplicationController
       rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
 
+      def index
+        render json: Employee.order(created_at: :desc, id: :desc)
+      end
+
       def create
         employee = Employee.new(employee_params)
 
