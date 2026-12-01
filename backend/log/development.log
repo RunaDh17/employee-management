@@ -20011,3 +20011,74 @@
   ↳ lib/tasks/employees.rake:35:in `block (4 levels) in <main>'
   [1m[36mTRANSACTION (10.3ms)[0m  [1m[35mCOMMIT /*application='Backend'*/[0m
   ↳ lib/tasks/employees.rake:22:in `block (2 levels) in <main>'
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 11:56:34 +0000
+  [1m[36mActiveRecord::SchemaMigration Load (7.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Backend'*/[0m
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (20.5ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 1734ms (Views: 1631.8ms | ActiveRecord: 52.1ms (1 query, 0 cached) | GC: 435.0ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 11:56:36 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (43.3ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 1192ms (Views: 1147.3ms | ActiveRecord: 43.3ms (1 query, 0 cached) | GC: 254.6ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:03:38 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (104.7ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 2104ms (Views: 1977.3ms | ActiveRecord: 124.8ms (1 query, 0 cached) | GC: 255.7ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:03:39 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (11.9ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 1075ms (Views: 1062.3ms | ActiveRecord: 11.8ms (1 query, 0 cached) | GC: 40.2ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:37:04 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (99.6ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 1801ms (Views: 1667.8ms | ActiveRecord: 129.6ms (1 query, 0 cached) | GC: 301.6ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:37:06 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (29.7ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 1404ms (Views: 1373.8ms | ActiveRecord: 29.6ms (1 query, 0 cached) | GC: 43.4ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:38:06 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (41.5ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 1209ms (Views: 1166.4ms | ActiveRecord: 41.4ms (1 query, 0 cached) | GC: 76.1ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:38:07 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (17.9ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 1346ms (Views: 1327.6ms | ActiveRecord: 17.9ms (1 query, 0 cached) | GC: 49.4ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:57:22 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (49.2ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 589ms (Views: 523.3ms | ActiveRecord: 64.8ms (1 query, 0 cached) | GC: 53.3ms)
+
+
+Started GET "/api/v1/employees" for 127.0.0.1 at 2026-12-01 12:57:23 +0000
+Processing by Api::V1::EmployeesController#index as */*
+  [1m[36mEmployee Load (18.0ms)[0m  [1m[34mSELECT "employees".* FROM "employees" ORDER BY "employees"."created_at" DESC, "employees"."id" DESC /*action='index',application='Backend',controller='employees'*/[0m
+  ↳ app/controllers/api/v1/employees_controller.rb:7:in `index'
+Completed 200 OK in 534ms (Views: 515.5ms | ActiveRecord: 18.0ms (1 query, 0 cached) | GC: 20.2ms)
+
+

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
 const EMPLOYEES_API = '/api/v1/employees'
+const EMPLOYEE_PAGE_SIZE = 10
 
 const EMPTY_EMPLOYEE = {
   full_name: '',
@@ -9,6 +10,13 @@ const EMPTY_EMPLOYEE = {
   country_code: '',
   currency_code: '',
   salary: '',
+}
+
+const COUNTRY_NAMES = {
+  GB: 'United Kingdom',
+  IN: 'India',
+  SG: 'Singapore',
+  US: 'United States',
 }
 
 async function request(path = '', options = {}) {
@@ -35,6 +43,9 @@ function App() {
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [insightCountry, setInsightCountry] = useState('')
+  const [insightJobTitle, setInsightJobTitle] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingEmployee, setEditingEmployee] = useState(null)
   const [form, setForm] = useState(EMPTY_EMPLOYEE)
@@ -77,6 +88,119 @@ function App() {
         .includes(query),
     )
   }, [employees, search])
+
+  const totalPages = Math.ceil(filteredEmployees.length / EMPLOYEE_PAGE_SIZE)
+  const activePage = Math.min(currentPage, Math.max(totalPages, 1))
+  const firstPageNumber = Math.max(
+    1,
+    Math.min(activePage - 2, totalPages - 4),
+  )
+  const pageNumbers = Array.from(
+    { length: Math.min(totalPages, 5) },
+    (_, index) => firstPageNumber + index,
+  )
+  const pageEmployees = filteredEmployees.slice(
+    (activePage - 1) * EMPLOYEE_PAGE_SIZE,
+    activePage * EMPLOYEE_PAGE_SIZE,
+  )
+  const firstVisibleEmployee =
+    filteredEmployees.length === 0 ? 0 : (activePage - 1) * EMPLOYEE_PAGE_SIZE + 1
+  const lastVisibleEmployee = Math.min(
+    activePage * EMPLOYEE_PAGE_SIZE,
+    filteredEmployees.length,
+  )
+
+  const insightCountries = useMemo(
+    () => [...new Set(employees.map((employee) => employee.country_code))].sort(),
+    [employees],
+  )
+  const selectedCountry = insightCountries.includes(insightCountry)
+    ? insightCountry
+    : insightCountries[0] || ''
+  const countryEmployees = useMemo(
+    () => employees.filter((employee) => employee.country_code === selectedCountry),
+    [employees, selectedCountry],
+  )
+  const insightJobTitles = useMemo(
+    () => [...new Set(countryEmployees.map((employee) => employee.job_title))].sort(),
+    [countryEmployees],
+  )
+  const selectedJobTitle = insightJobTitles.includes(insightJobTitle)
+    ? insightJobTitle
+    : ''
+  const countryCurrencies = [
+    ...new Set(countryEmployees.map((employee) => employee.currency_code)),
+  ]
+  const countrySalaryValues = countryEmployees
+    .map((employee) => Number(employee.salary))
+    .filter(Number.isFinite)
+  const selectedRoleEmployees = countryEmployees.filter(
+    (employee) => employee.job_title === selectedJobTitle,
+  )
+  const roleCurrencies = [
+    ...new Set(selectedRoleEmployees.map((employee) => employee.currency_code)),
+  ]
+  const roleSalaryValues = selectedRoleEmployees
+    .map((employee) => Number(employee.salary))
+    .filter(Number.isFinite)
+  const hasCountrySalaryStats =
+    countryCurrencies.length === 1 && countrySalaryValues.length > 0
+  const hasRoleSalaryStats =
+    selectedJobTitle && roleCurrencies.length === 1 && roleSalaryValues.length > 0
+  const countryCurrency = countryCurrencies.length === 1 ? countryCurrencies[0] : ''
+  const roleCurrency = roleCurrencies.length === 1 ? roleCurrencies[0] : ''
+  const formatSalary = (amount, currency) =>
+    `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+  const insightMetrics = [
+    {
+      label: 'MINIMUM SALARY',
+      value: hasCountrySalaryStats
+        ? formatSalary(Math.min(...countrySalaryValues), countryCurrency)
+        : countryCurrencies.length > 1
+          ? 'Mixed currencies'
+          : '—',
+      note: `All employees in ${selectedCountry || 'this country'}`,
+    },
+    {
+      label: 'MAXIMUM SALARY',
+      value: hasCountrySalaryStats
+        ? formatSalary(Math.max(...countrySalaryValues), countryCurrency)
+        : countryCurrencies.length > 1
+          ? 'Mixed currencies'
+          : '—',
+      note: `All employees in ${selectedCountry || 'this country'}`,
+    },
+    {
+      label: 'AVERAGE SALARY',
+      value: hasCountrySalaryStats
+        ? formatSalary(
+            countrySalaryValues.reduce((total, salary) => total + salary, 0) /
+              countrySalaryValues.length,
+            countryCurrency,
+          )
+        : countryCurrencies.length > 1
+          ? 'Mixed currencies'
+          : '—',
+      note: `All employees in ${selectedCountry || 'this country'}`,
+    },
+    {
+      label: 'JOB TITLE AVERAGE',
+      value: !selectedJobTitle
+        ? 'Select a job title'
+        : hasRoleSalaryStats
+          ? formatSalary(
+              roleSalaryValues.reduce((total, salary) => total + salary, 0) /
+                roleSalaryValues.length,
+              roleCurrency,
+            )
+          : roleCurrencies.length > 1
+            ? 'Mixed currencies'
+            : '—',
+      note: selectedJobTitle
+        ? `${selectedJobTitle} in ${selectedCountry}`
+        : 'Choose a title to see its average',
+    },
+  ]
 
   function openCreateForm() {
     setEditingEmployee(null)
@@ -128,6 +252,7 @@ function App() {
           ? current.map((item) => (item.id === employee.id ? employee : item))
           : [employee, ...current],
       )
+      if (!isEditing) setCurrentPage(1)
       setIsFormOpen(false)
       setEditingEmployee(null)
     } catch (error) {
@@ -200,6 +325,74 @@ function App() {
           </article>
         </section>
 
+        <section className="salary-insights-panel" aria-labelledby="salary-insights-title">
+          <div className="salary-insights-heading">
+            <div>
+              <p className="eyebrow">COMPENSATION</p>
+              <h2 id="salary-insights-title">Salary insights</h2>
+              <p>Compare pay across a country and job title.</p>
+            </div>
+            <div className="insight-filters">
+              <label className="insight-filter">
+                <span>Country</span>
+                <select
+                  value={selectedCountry}
+                  onChange={(event) => {
+                    setInsightCountry(event.target.value)
+                    setInsightJobTitle('')
+                  }}
+                  disabled={insightCountries.length === 0}
+                >
+                  {insightCountries.length === 0 ? (
+                    <option value="">No countries</option>
+                  ) : (
+                    insightCountries.map((country) => (
+                      <option key={country} value={country}>
+                        {COUNTRY_NAMES[country] || country} ({country})
+                      </option>
+                    ))
+                  )}
+                </select>
+              </label>
+              <label className="insight-filter">
+                <span>Job title</span>
+                <select
+                  value={selectedJobTitle}
+                  onChange={(event) => setInsightJobTitle(event.target.value)}
+                  disabled={insightJobTitles.length === 0}
+                >
+                  <option value="">Select a job title</option>
+                  {insightJobTitles.map((jobTitle) => (
+                    <option key={jobTitle} value={jobTitle}>{jobTitle}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div className="insight-metrics">
+            {insightMetrics.map((metric) => (
+              <article className="insight-metric" key={metric.label}>
+                <span className="summary-label">{metric.label}</span>
+                <strong>{metric.value}</strong>
+                <span className="summary-note">{metric.note}</span>
+              </article>
+            ))}
+          </div>
+          {countryCurrencies.length > 1 && (
+            <p className="insight-disclaimer" role="status">
+              Country-wide statistics are unavailable because employees in this country
+              have different currencies.
+            </p>
+          )}
+          {roleCurrencies.length > 1 && selectedJobTitle && (
+            <p className="insight-disclaimer" role="status">
+              The selected job title uses multiple currencies, so its average cannot be
+              combined.
+            </p>
+          )}
+        </section>
+
         <section className="directory-panel">
           <div className="panel-heading">
             <div>
@@ -213,7 +406,10 @@ function App() {
                 type="search"
                 placeholder="Search employees"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value)
+                  setCurrentPage(1)
+                }}
               />
             </label>
           </div>
@@ -257,7 +453,7 @@ function App() {
                     </td>
                   </tr>
                 ) : (
-                  filteredEmployees.map((employee) => (
+                  pageEmployees.map((employee) => (
                     <tr key={employee.id}>
                       <td>
                         <div className="employee-cell">
@@ -306,7 +502,42 @@ function App() {
             </table>
           </div>
           <div className="table-footer">
-            Showing {filteredEmployees.length} of {employees.length} employees
+            <span>
+              Showing {firstVisibleEmployee}-{lastVisibleEmployee} of{' '}
+              {filteredEmployees.length} employees
+            </span>
+            {totalPages > 1 && (
+              <nav className="pagination" aria-label="Employee list pages">
+                <button
+                  type="button"
+                  className="pagination-button pagination-direction"
+                  onClick={() => setCurrentPage(activePage - 1)}
+                  disabled={activePage === 1}
+                >
+                  Previous
+                </button>
+                {pageNumbers.map((page) => (
+                  <button
+                    type="button"
+                    className="pagination-button"
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    aria-current={page === activePage ? 'page' : undefined}
+                    aria-label={`Page ${page}`}
+                  >
+                    {page}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="pagination-button pagination-direction"
+                  onClick={() => setCurrentPage(activePage + 1)}
+                  disabled={activePage === totalPages}
+                >
+                  Next
+                </button>
+              </nav>
+            )}
           </div>
         </section>
       </section>
